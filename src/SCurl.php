@@ -133,12 +133,15 @@ class SCurl
         $response = explode("\r\n\r\n", curl_exec($this->ch));
 
         $this->result['info'] = curl_getinfo($this->ch);
+        // On PHP 7 and earlier, instrumentation may retain the cURL resource.
+        if (is_resource($this->ch)) {
+            curl_close($this->ch);
+        }
+        $this->curlInit();
+
         $this->result['header'] = $this->parseHead($response[0]);
         unset($response[0]);
         $this->result['content'] = join("\r\n\r\n", $response);
-
-        // reinit
-        $this->curlInit();
 
         return self::$instance;
     }
